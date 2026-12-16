@@ -17,6 +17,8 @@ interface Props {
     createdAt: Date;
     updatedAt: Date;
     wide?: boolean;
+    meta?: { name: string; content: string }[];
+    extraStructuredData?: Record<string, unknown>[];
 }
 
 const {
@@ -30,7 +32,9 @@ const {
     repoUrl,
     createdAt,
     updatedAt,
-    wide = false
+    wide = false,
+    meta = [],
+    extraStructuredData = []
 } = Astro.props;
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
@@ -86,7 +90,8 @@ const contentStructuredData = isArticle
             description={description}
             ogImage={ogImage}
             ogType={isArticle ? "article" : "website"}
-            structuredData={[breadcrumbStructuredData, contentStructuredData]}
+            structuredData={[breadcrumbStructuredData, contentStructuredData, ...extraStructuredData]}
+            meta={meta}
         />
     </head>
     <body class="max-w-7xl mx-auto">

@@ -1,0 +1,56 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { site } from "@data/site";
+import { personSchema } from "@utils/schema";
+
+const description = `About ${site.fullName}: ${site.role.toLowerCase()} working on Urdu speech and language technology.`;
+
+const pages = [
+    { href: "/skills", title: "Skills", copy: site.sections.skills },
+    { href: "/experience", title: "Experience", copy: site.sections.experience },
+    { href: "/education", title: "Education", copy: site.sections.education },
+    { href: "/certifications", title: "Certifications", copy: site.sections.certifications },
+    { href: "/research", title: "Research", copy: "Papers, technical reports, datasets and their status." },
+    { href: "/benchmarks", title: "Benchmarks", copy: "Evaluation results with protocols and sources." },
+    { href: "/models", title: "Models", copy: "Every released model and dataset in one list." }
+];
+
+const profile = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: personSchema(Astro.site),
+    url: new URL("/about", Astro.site)
+};
+---
+
+<BaseLayout title={`${site.name} | About`} description={description} structuredData={[profile]}>
+    <header>
+        <h1>About</h1>
+        <p>{site.intro}</p>
+    </header>
+
+    <ul class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {
+            pages.map((page) => (
+                <li>
+                    <a class="card h-full py-3" href={page.href}>
+                        <h4 class="card-title">{page.title}</h4>
+                        <p class="card-copy faded">{page.copy}</p>
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+
+    <section class="space-y-4">
+        <h2>Contact</h2>
+        <p class="flex flex-wrap gap-5">
+            <a href={`mailto:${site.links.email}`}>{site.links.email}</a>
+            <a href={site.links.github} target="_blank" rel="noreferrer">GitHub</a>
+            <a href={site.links.huggingFace} target="_blank" rel="noreferrer">Hugging Face</a>
+            <a href={site.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href={site.links.x} target="_blank" rel="noreferrer">X</a>
+            <a href={site.links.kaggle} target="_blank" rel="noreferrer">Kaggle</a>
+        </p>
+    </section>
+</BaseLayout>

@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
+import { research } from "@data/research";
 
 const staticRoutes = [
     "/",
@@ -8,7 +9,12 @@ const staticRoutes = [
     "/experience",
     "/education",
     "/certifications",
-    "/blog"
+    "/blog",
+    "/playground",
+    "/research",
+    "/benchmarks",
+    "/models",
+    "/about"
 ];
 
 const toUrlEntry = (origin: string, path: string, lastmod?: string) => {
@@ -41,7 +47,8 @@ export const GET: APIRoute = async ({ site }) => {
                 project.data.createdAt.toISOString().split("T")[0]
             )
         ),
-        ...posts.map((post) =>
+        ...research.map((entry) => toUrlEntry(origin, `/research/${entry.slug}`, entry.date)),
+        ...posts.filter((post) => !post.data.draft).map((post) =>
             toUrlEntry(
                 origin,
                 `/blog/${post.id}`,

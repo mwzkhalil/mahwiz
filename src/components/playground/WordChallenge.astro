@@ -1,0 +1,75 @@
+---
+import { challenge } from "@data/playground";
+---
+
+<div class="panel relative overflow-hidden" data-challenge>
+    <span class="challenge-timer" data-timer aria-hidden="true"></span>
+    <script type="application/json" set:html={JSON.stringify(challenge)} />
+    <p class="faded text-base" data-prompt></p>
+    <p class="ur text-2xl md:text-3xl text-black" lang="ur" data-sentence aria-live="polite"></p>
+    <div class="btn-row" data-choices></div>
+    <div class="space-y-2 text-base" data-verdict aria-live="polite"></div>
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-3">
+        <span class="note" data-score></span>
+        <div class="btn-row">
+            <button class="btn" type="button" data-next hidden>Next</button>
+            <button class="btn" type="button" data-restart>Restart</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .challenge-timer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 2px;
+        width: 100%;
+        background: #444444;
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    .challenge-timer:global(.running) {
+        animation: timer 3200ms linear forwards;
+    }
+
+    [data-challenge] :global(.is-right) {
+        animation: pop 320ms ease-out;
+        opacity: 1;
+    }
+
+    [data-challenge] :global(.is-wrong) {
+        animation: shake 360ms ease-in-out;
+        text-decoration: line-through;
+    }
+
+    @keyframes timer {
+        to { transform: scaleX(1); }
+    }
+
+    @keyframes pop {
+        50% { transform: scale(1.08); }
+    }
+
+    @keyframes shake {
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .challenge-timer:global(.running),
+        [data-challenge] :global(.is-right),
+        [data-challenge] :global(.is-wrong) {
+            animation: none;
+        }
+    }
+</style>
+
+<script>
+    import { setupChallenge } from "@scripts/playground/challenge";
+
+    document.addEventListener("astro:page-load", () =>
+        document.querySelectorAll<HTMLElement>("[data-challenge]").forEach(setupChallenge)
+    );
+</script>

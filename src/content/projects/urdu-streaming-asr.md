@@ -13,6 +13,17 @@ heroAlt: FLEURS Urdu word error rate plotted against model size for Urdu Streami
 ctaLabel: Try live ASR
 proof: ["20M parameters", "27.95% FLEURS subset WER", "66,601 training utterances"]
 tags: [Streaming ASR, Zipformer, Urdu, ONNX]
+metric: 27.95% WER on a FLEURS Urdu test subset
+huggingFace: https://huggingface.co/mahwizzzz/Urdu-Streaming-Zipformer-20M
+related: [moonshine-tiny-ur, kinnow, nawa-tts]
+bibtex: |
+  @software{khalil2026urdustreamingasr,
+    author = {Khalil, Muhammad Mahwiz},
+    title  = {Urdu Streaming ASR},
+    year   = {2026},
+    url    = {https://github.com/mwzkhalil/Urdu-Streaming-ASR}
+  }
+pipeline: ["Microphone audio", "Streaming Zipformer encoder", "Decoder and joiner", "Urdu text"]
 ---
 
 **Speak Urdu and see the transcript in the [live demo](https://huggingface.co/spaces/mahwizzzz/Urdu_Streaming_ASR).**

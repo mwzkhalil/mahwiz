@@ -1,0 +1,123 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import ResearchItem from "@components/research/ResearchItem.astro";
+import { research, impact, statusOrder } from "@data/research";
+import { getActivity } from "@utils/activity";
+import { site } from "@data/site";
+import { short } from "@utils/date";
+
+const byStatus = (a: (typeof research)[number], b: (typeof research)[number]) =>
+    statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status) || b.date.localeCompare(a.date);
+
+const papers = research.filter((entry) => entry.kind === "Paper").sort(byStatus);
+const reports = research
+    .filter((entry) => entry.kind === "Technical report" || entry.kind === "Experiment")
+    .sort((a, b) => b.date.localeCompare(a.date));
+const datasets = research.filter((entry) => entry.kind === "Dataset");
+const openSource = research.filter((entry) => entry.kind === "Open source");
+const activity = await getActivity(8);
+
+const description = "Papers, reports, datasets and open-source work.";
+
+const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ "@type": "ListItem", position: 1, name: "Research", item: new URL("/research", Astro.site) }]
+};
+---
+
+<BaseLayout title={`${site.name} | Research`} description={description} structuredData={[breadcrumb]}>
+    <header>
+        <h1>Research</h1>
+        <p>{description}</p>
+    </header>
+
+    <section class="space-y-4">
+        <h2>Papers</h2>
+        <ul class="space-y-4">
+            {papers.map((entry) => <li><ResearchItem entry={entry} /></li>)}
+        </ul>
+    </section>
+
+    <section class="space-y-4">
+        <h2>Technical reports and experiments</h2>
+        <ul class="space-y-4">
+            {reports.map((entry) => <li><ResearchItem entry={entry} /></li>)}
+        </ul>
+    </section>
+
+    <section class="space-y-4">
+        <h2>Datasets</h2>
+        <ul class="space-y-4">
+            {datasets.map((entry) => <li><ResearchItem entry={entry} /></li>)}
+        </ul>
+    </section>
+
+    <section class="space-y-4">
+        <h2>Open source</h2>
+        <ul class="space-y-4">
+            {openSource.map((entry) => <li><ResearchItem entry={entry} /></li>)}
+        </ul>
+    </section>
+
+    <section class="space-y-4" id="impact">
+        <h2>Used by others</h2>
+        <ul class="space-y-4">
+            {
+                impact.map((item) => (
+                    <li>
+                        <article class="card py-2">
+                            <a class="card-title no-underline" href={item.href} target="_blank" rel="noopener noreferrer">
+                                {item.title} ↗
+                            </a>
+                            <p class="faded text-base">{item.who} · {item.where}</p>
+                            <p class="card-copy">{item.what}</p>
+                        </article>
+                    </li>
+                ))
+            }
+        </ul>
+    </section>
+
+    <section class="space-y-4" id="activity">
+        <h2>Activity</h2>
+        <ol class="activity">
+            {
+                activity.map((item) => (
+                    <li>
+                        <time class="faded" datetime={item.date}>{short(new Date(item.date))}</time>
+                        <span class="faded">{item.kind}</span>
+                        <a href={item.href} target="_blank" rel="noopener noreferrer">{item.title}</a>
+                    </li>
+                ))
+            }
+        </ol>
+    </section>
+
+    <p class="flex gap-5 text-base"><a href="/benchmarks">Benchmarks</a><a href="/models">Models</a></p>
+</BaseLayout>
+
+<style>
+    .activity {
+        border-left: 1px solid #e4e4e7;
+        margin-left: 0.25rem;
+    }
+
+    .activity li {
+        display: grid;
+        grid-template-columns: 5.5rem 6.5rem 1fr;
+        gap: 0.75rem;
+        padding: 0.35rem 0 0.35rem 1rem;
+        font-size: 1rem;
+    }
+
+    @media (max-width: 640px) {
+        .activity li {
+            grid-template-columns: 5rem 1fr;
+        }
+
+        .activity li span {
+            display: none;
+        }
+    }
+</style>

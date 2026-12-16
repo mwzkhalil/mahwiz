@@ -1,0 +1,73 @@
+---
+interface Props {
+    src: string;
+    label: string;
+    id?: string;
+    download?: string;
+    compact?: boolean;
+}
+
+const { src, label, id, download, compact = false } = Astro.props;
+---
+
+<div class="player" data-player data-src={src} id={id}>
+    <div class="flex items-center gap-3">
+        <button class="btn" type="button" data-play aria-label={`Play ${label}`}>Play</button>
+        <svg class:list={["min-w-0 flex-1 cursor-pointer", compact ? "h-8" : "h-10"]} data-wave role="img" aria-label={`Waveform of ${label}`} preserveAspectRatio="none"></svg>
+    </div>
+    <div class:list={["flex flex-wrap items-center gap-4 text-sm faded", compact ? "pt-0" : "pt-2"]}>
+        <span data-time></span>
+        <label class:list={["flex items-center gap-1", { hidden: compact }]}>
+            Speed
+            <select data-speed class="rounded border border-zinc-200 bg-white px-1 text-[#444444]">
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+            </select>
+        </label>
+        <a class:list={[{ hidden: compact }]} data-download href={src} download={download} target="_blank" rel="noopener noreferrer">Download</a>
+        <span data-status role="status"></span>
+    </div>
+
+</div>
+
+<style>
+    [data-wave] {
+        background: linear-gradient(#e4e4e7, #e4e4e7) center / 100% 1px no-repeat;
+    }
+
+    [data-time]:empty {
+        display: none;
+    }
+
+    [data-wave] :global(rect) {
+        transition: fill 120ms linear;
+    }
+
+    [data-wave]:global(.wave-loading) {
+        animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    [data-wave]:global(.wave-in) :global(rect) {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: grow 420ms ease-out both;
+    }
+
+    @keyframes grow {
+        from { transform: scaleY(0.05); }
+        to { transform: scaleY(1); }
+    }
+
+    @keyframes pulse {
+        50% { opacity: 0.35; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-wave]:global(.wave-loading),
+        [data-wave]:global(.wave-in) :global(rect) {
+            animation: none;
+        }
+    }
+</style>

@@ -11,6 +11,7 @@ article: https://huggingface.co/blog/mahwizzzz/distilling-omnivoice-into-aegis
 ctaLabel: Try Cadenza TTS
 proof: ["3 Urdu voices", "Aegis 61 MB ONNX", "33,288 filtered clips"]
 tags: [Urdu TTS, Speech, ONNX, Distillation]
+related: [aegis-tts, nawa-tts, piper-voices-contribution]
 ---
 
 **[Try the three Urdu voices in Cadenza TTS](https://huggingface.co/spaces/mahwizzzz/cadenza-tts).**

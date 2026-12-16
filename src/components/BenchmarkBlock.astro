@@ -1,0 +1,159 @@
+---
+import type { Benchmark } from "@data/benchmarks";
+
+interface Props {
+    benchmark: Benchmark;
+}
+
+const { benchmark } = Astro.props;
+const chartable = benchmark.metrics.filter((metric) => metric.chart);
+const first = chartable[0];
+const fmt = (value: number | null | undefined, unit?: string) =>
+    value === null || value === undefined ? "n/a" : `${value}${unit === "%" ? "%" : unit === "×" ? "×" : unit ? ` ${unit}` : ""}`;
+const scale = (key: string) => {
+    const values = benchmark.rows.map((row) => row.values[key]).filter((v): v is number => typeof v === "number");
+    const metric = benchmark.metrics.find((m) => m.key === key);
+    return metric?.unit === "%" ? 100 : Math.max(...values, 1);
+};
+const max = first ? scale(first.key) : 1;
+---
+
+<section class="space-y-2 benchmark" id={benchmark.id} data-benchmark={benchmark.id} data-category={benchmark.category}>
+    <script type="application/json" set:html={JSON.stringify(benchmark)} />
+    <h3 class="!text-xl">{benchmark.title}</h3>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        {chartable.length > 0 ? (
+            <div class="btn-row" role="group" aria-label="Metric">
+                {chartable.map((metric, i) => (
+                    <button class="btn text-sm" type="button" data-metric={metric.key} aria-pressed={String(i === 0)}>{metric.label}</button>
+                ))}
+            </div>
+        ) : <span></span>}
+        <div class="btn-row" role="group" aria-label="View">
+            {chartable.length > 0 && <button class="btn text-sm" type="button" data-view="chart" aria-pressed="true">Chart</button>}
+            <button class="btn text-sm" type="button" data-view="table" aria-pressed={String(chartable.length === 0)}>Table</button>
+        </div>
+    </div>
+
+    {
+        first && (
+            <div data-chart>
+                <ul class="space-y-1">
+                    {benchmark.rows.map((row) => {
+                        const value = row.values[first.key];
+                        return (
+                            <li class="bar-row" data-row={row.label} style={`--i: ${benchmark.rows.indexOf(row)}`}>
+                                <span class="bar-label">{row.label}</span>
+                                <span class="bar-track">
+                                    <span class="bar" style="width: 0%"></span>
+                                </span>
+                                <span class="bar-value tabular-nums">{fmt(value, first.unit)}</span>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
+        )
+    }
+
+    <div data-table hidden={chartable.length > 0} class="overflow-x-auto">
+        <table class="text-base">
+            <tr>
+                <th>{benchmark.rowKind}</th>
+                {benchmark.metrics.map((metric) => <th>{metric.label}</th>)}
+            </tr>
+            {benchmark.rows.map((row) => (
+                <tr data-row={row.label}>
+                    <td>{row.label}{row.note && <span class="note"> ({row.note})</span>}</td>
+                    {benchmark.metrics.map((metric) => <td>{fmt(row.values[metric.key], metric.unit)}</td>)}
+                </tr>
+            ))}
+        </table>
+    </div>
+
+    <p class="note flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span data-direction>{first ? (first.better === "lower" ? "Lower is better" : "Higher is better") : ""}</span>
+        <a href={benchmark.source.href} target="_blank" rel="noopener noreferrer">Source</a>
+        <button class="underline" type="button" data-download="csv">CSV</button>
+        <button class="underline" type="button" data-download="json">JSON</button>
+    </p>
+    <details class="method">
+        <summary class="note cursor-pointer">Method</summary>
+        <p class="note pt-1">{benchmark.protocol}{benchmark.caveat && ` ${benchmark.caveat}`}</p>
+    </details>
+</section>
+
+<style>
+    .bar-row {
+        display: grid;
+        grid-template-columns: minmax(7rem, 14rem) 1fr 4.5rem;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .bar-row[hidden] {
+        display: none;
+    }
+
+    .bar-track {
+        height: 0.6rem;
+        background: #f4f4f5;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .bar {
+        display: block;
+        height: 100%;
+        background: #444444;
+        border-radius: 999px;
+        transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: calc(var(--i, 0) * 70ms);
+    }
+
+    .bar-row {
+        opacity: 0;
+        transform: translateX(-6px);
+        transition: opacity 400ms ease-out, transform 400ms ease-out;
+        transition-delay: calc(var(--i, 0) * 70ms);
+    }
+
+    [data-chart]:global(.shown) .bar-row {
+        opacity: 1;
+        transform: none;
+    }
+
+    .bar-value {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .method summary::before {
+        content: "+ ";
+    }
+
+    .method[open] summary::before {
+        content: "− ";
+    }
+
+    @media (max-width: 640px) {
+        .bar-row {
+            grid-template-columns: 1fr 4rem;
+        }
+
+        .bar-label {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bar,
+        .bar-row {
+            transition: none;
+            opacity: 1;
+            transform: none;
+        }
+    }
+</style>

@@ -1,0 +1,48 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import BenchmarkBlock from "@components/BenchmarkBlock.astro";
+import { benchmarks, categories } from "@data/benchmarks";
+import { site } from "@data/site";
+
+const description = "Every number links to its source.";
+const used = categories.filter((category) => benchmarks.some((b) => b.category === category));
+
+const dataset = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "Benchmark results for Urdu speech and language models by Muhammad Mahwiz Khalil",
+    description,
+    url: new URL("/benchmarks", Astro.site),
+    creator: { "@type": "Person", name: site.fullName }
+};
+---
+
+<BaseLayout title={`${site.name} | Benchmarks`} description={description} structuredData={[dataset]}>
+    <header>
+        <h1>Benchmarks</h1>
+        <p>{description}</p>
+    </header>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="btn-row" role="group" aria-label="Category">
+            <button class="btn text-sm" type="button" data-filter="all" aria-pressed="true">All</button>
+            {used.map((category) => <button class="btn text-sm" type="button" data-filter={category} aria-pressed="false">{category}</button>)}
+        </div>
+        <button class="note underline" type="button" data-download-all>All JSON</button>
+    </div>
+
+    {
+        used.map((category) => (
+            <>
+                <h2 data-category-heading={category}>{category}</h2>
+                {benchmarks.filter((b) => b.category === category).map((benchmark) => <BenchmarkBlock benchmark={benchmark} />)}
+            </>
+        ))
+    }
+</BaseLayout>
+
+<script>
+    import { setupBenchmarks } from "@scripts/benchmarks";
+
+    document.addEventListener("astro:page-load", setupBenchmarks);
+</script>

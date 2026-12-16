@@ -7,6 +7,7 @@ featured: false
 createdAt: 2025-01-01
 site: https://huggingface.co/mahwizzzz/kani-tts-400m-ur
 tags: [Urdu TTS, Speech, PyTorch]
+related: [nawa-tts, deepspeak-v1]
 ---
 
 Kani-TTS-400M-UR is an Urdu text-to-speech model based on Kani-TTS 400M. It is released on [Hugging Face](https://huggingface.co/mahwizzzz/kani-tts-400m-ur) with inference guidance and sample audio.

@@ -1,0 +1,45 @@
+---
+import type { ResearchEntry } from "@data/research";
+import { short } from "@utils/date";
+
+interface Props {
+    entry: ResearchEntry;
+}
+
+const { entry } = Astro.props;
+const meta = [entry.status, entry.venue, short(new Date(entry.date))].filter(Boolean).join(" · ");
+---
+
+<article class="card py-2">
+    <a class="no-underline" href={`/research/${entry.slug}`}>
+        <h4 class="card-title">{entry.title}</h4>
+    </a>
+    <p class="faded text-base">{meta}</p>
+    <details class="research-abstract">
+        <summary class="note cursor-pointer">Abstract</summary>
+        <p class="card-copy pt-1">{entry.abstract}</p>
+    </details>
+</article>
+
+<style>
+    .research-abstract summary::before {
+        content: "+ ";
+    }
+
+    .research-abstract[open] summary::before {
+        content: "− ";
+    }
+
+    .research-abstract[open] p {
+        animation: open 200ms ease-out;
+    }
+
+    @keyframes open {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .research-abstract[open] p { animation: none; }
+    }
+</style>

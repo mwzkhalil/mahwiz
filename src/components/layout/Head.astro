@@ -11,6 +11,7 @@ import { site } from "@data/site";
 import "@fontsource/lilex";
 import "@fontsource/geist-sans";
 import "@fontsource/alice";
+import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
 import "@styles/global.css";
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
     ogImage?: string;
     ogType?: "website" | "article";
     structuredData?: Record<string, unknown>[];
+    meta?: { name: string; content: string }[];
 }
 
 const {
@@ -26,7 +28,8 @@ const {
     description,
     ogImage = site.defaultOgImage,
     ogType = "website",
-    structuredData = []
+    structuredData = [],
+    meta = []
 } = Astro.props;
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
@@ -38,9 +41,12 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content={site.fullName} />
+<meta name="keywords" content={site.keywords.join(", ")} />
+<meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href={pageUrl} />
 <link rel="icon" href={site.avatar} type="image/jpeg" />
 <link rel="sitemap" href="/sitemap.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${site.name} | Writing`} href="/rss.xml" />
 
 <meta property="og:type" content={ogType} />
 <meta property="og:site_name" content={site.name} />
@@ -48,8 +54,12 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
 <meta property="og:description" content={description} />
 <meta property="og:url" content={pageUrl} />
 <meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:alt" content={site.fullName} />
+<meta property="og:locale" content="en_US" />
 
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@mwzkhalil" />
+<meta name="twitter:creator" content="@mwzkhalil" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImageUrl} />
@@ -60,6 +70,13 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
     ))
 }
 
+{meta.map((item) => <meta name={item.name} content={item.content} />)}
+
 <Analytics />
 <SpeedInsights />
 <ClientRouter />
+
+<script>
+    import "@scripts/copy";
+    import "@scripts/animate";
+</script>

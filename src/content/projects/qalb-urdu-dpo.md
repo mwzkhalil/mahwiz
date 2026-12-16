@@ -7,6 +7,7 @@ featured: false
 createdAt: 2026-01-01
 site: https://huggingface.co/mahwizzzz/Qalb-1.0-8B-DPO
 tags: [Urdu LLM, DPO, Alignment]
+related: [looped-modernbert]
 ---
 
 This project explores direct preference optimization for Urdu by translating HH-RLHF data and fine-tuning Qalb-1.0-8B. The related paper was submitted to MRL 2026, an EMNLP workshop.
