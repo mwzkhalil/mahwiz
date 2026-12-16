@@ -9,7 +9,8 @@
             "@layouts/*": ["src/layouts/*"],
             "@data/*": ["src/data/*"],
             "@styles/*": ["src/styles/*"],
-            "@utils/*": ["src/utils/*"]
+            "@utils/*": ["src/utils/*"],
+            "@scripts/*": ["src/scripts/*"]
         }
     }
 }

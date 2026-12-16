@@ -3,9 +3,12 @@ import ExperienceCard from "@components/cards/ExperienceCard.astro";
 import PostCard from "@components/cards/PostCard.astro";
 import ImageGrid from "@components/sections/ImageGrid.astro";
 import SkillCard from "@components/cards/SkillCard.astro";
+import SelectedWork from "@components/sections/SelectedWork.astro";
+import ResearchHighlights from "@components/sections/ResearchHighlights.astro";
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { site } from "@data/site";
+import { publishedPosts } from "@utils/posts";
 
 const unsortedExperience = await getCollection("experience");
 const experience = unsortedExperience
@@ -17,9 +20,7 @@ const skills = unsortedSkills
     .sort((a, b) => a.data.id - b.data.id)
     .slice(0, 6);
 
-const posts = (await getCollection("posts"))
-    .sort((a, b) => b.data.createdAt.getTime() - a.data.createdAt.getTime())
-    .slice(0, 3);
+const posts = (await publishedPosts()).slice(0, 3);
 
 ---
 
@@ -33,6 +34,16 @@ const posts = (await getCollection("posts"))
     </header>
 
     <ImageGrid />
+
+    <section class="space-y-4">
+        <h2>Selected Work</h2>
+        <SelectedWork />
+    </section>
+
+    <section class="space-y-4">
+        <h2>Research</h2>
+        <ResearchHighlights />
+    </section>
 
     <section class="space-y-4">
         <h2>My Skills</h2>
@@ -89,6 +100,9 @@ const posts = (await getCollection("posts"))
             </p>
             <p>
                 <a href={site.links.x} target="_blank" rel="noreferrer">X</a>
+            </p>
+            <p>
+                <a href={site.links.kaggle} target="_blank" rel="noreferrer">Kaggle</a>
             </p>
         </div>
     </section>

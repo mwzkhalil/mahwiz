@@ -1,0 +1,27 @@
+---
+import { research, impact } from "@data/research";
+import { short } from "@utils/date";
+
+const items = research.filter((entry) => entry.highlight);
+---
+
+<ul class="space-y-4" data-stagger>
+    {
+        items.map((entry) => (
+            <li>
+                <a class="card py-3" href={`/research/${entry.slug}`}>
+                    <h4 class="card-title">{entry.title}</h4>
+                    <p class="faded text-base">{[entry.status, entry.venue, short(new Date(entry.date))].filter(Boolean).join(" · ")}</p>
+                </a>
+            </li>
+        ))
+    }
+</ul>
+<p class="text-base">
+    Used by others: {impact.map((item, i) => (
+        <>
+            {i > 0 && "; "}
+            <a href={item.href} target="_blank" rel="noopener noreferrer">{item.where}</a>
+        </>
+    ))}. <a href="/research">All research</a>
+</p>

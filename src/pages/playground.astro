@@ -1,0 +1,264 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import SpaceEmbed from "@components/playground/SpaceEmbed.astro";
+import Player from "@components/playground/Player.astro";
+import KinnowPanel from "@components/playground/KinnowPanel.astro";
+import WordChallenge from "@components/playground/WordChallenge.astro";
+import VoiceArena from "@components/playground/VoiceArena.astro";
+import { site } from "@data/site";
+import { spaces, hf, nawaSentences, nawaSystems, nawaFile, aegisSamples, zabarExample, homographs, lafzynExamples, ttsExamples } from "@data/playground";
+
+const description = "Try my Urdu speech and language models.";
+const first = nawaFile("female", nawaSentences[0].id, nawaSystems[0].id);
+
+const sections = [
+    ["asr", "Speech"],
+    ["tts", "Voices"],
+    ["kinnow", "Autocorrect"],
+    ["zabar", "Diacritics"],
+    ["lafzyn", "IPA"],
+    ["challenge", "Challenge"],
+    ["arena", "Arena"]
+];
+
+const app = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Urdu AI playground",
+    description,
+    url: new URL("/playground", Astro.site)
+};
+---
+
+<BaseLayout title={`${site.name} | Playground`} description={description} structuredData={[app]}>
+    <header>
+        <h1>Playground</h1>
+        <p>{description}</p>
+        <p class="note hidden md:block">Keys: <kbd>/</kbd> type, <kbd>1</kbd> <kbd>2</kbd> answer, <kbd>A</kbd> <kbd>B</kbd> vote, <kbd>→</kbd> next</p>
+        <nav aria-label="Playground sections">
+            <p class="flex flex-wrap gap-x-5 gap-y-1 text-base" data-stagger>
+                {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+            </p>
+        </nav>
+    </header>
+
+    <section class="space-y-4" id="asr" data-reveal-on-scroll>
+        <h2>Speech recognition</h2>
+        <p><a href="/projects/urdu-streaming-asr">Zipformer 20M</a>, live from your microphone.</p>
+        <SpaceEmbed title="Urdu Streaming ASR" space={spaces.asr} microphone height="46rem" />
+    </section>
+
+    <section class="space-y-4" id="tts" data-reveal-on-scroll>
+        <h2>Voices</h2>
+        <div class="panel relative overflow-hidden" data-nawa-live>
+            <span class="tts-progress" data-tts-progress hidden aria-hidden="true"></span>
+            <label class="sr-only" for="tts-input">Urdu text to speak</label>
+            <textarea id="tts-input" class="field ur" lang="ur" dir="rtl" rows="2" spellcheck="false" data-tts-input>{ttsExamples[0]}</textarea>
+            <div class="btn-row" data-stagger>
+                {ttsExamples.map((example) => (
+                    <button class="btn ur-inline text-sm" type="button" lang="ur" data-tts-example={example}>{example}</button>
+                ))}
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <button class="btn" type="button" data-tts-run>Speak</button>
+                <select class="rounded-md border border-zinc-200 bg-white px-2 py-1 text-base" data-tts-voice aria-label="Voice">
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                </select>
+                <label class="flex items-center gap-2 note">
+                    Pace
+                    <input type="range" min="0.8" max="1.25" step="0.05" value="1" data-tts-pace class="w-24 accent-[#444444]" />
+                    <span class="tabular-nums" data-tts-pace-label>1.00×</span>
+                </label>
+            </div>
+            <p class="note" data-tts-status role="status">Nawa-4M, running in your browser.</p>
+            <div data-tts-output hidden>
+                <Player src="" label="generated speech" />
+            </div>
+        </div>
+        <div class="panel" data-nawa>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <label class="text-sm">
+                    <span class="sr-only">Sentence</span>
+                    <select class="field" data-nawa-sentence aria-label="Sentence">
+                        {nawaSentences.map((sentence, i) => <option value={sentence.id}>{`Sentence ${i + 1}`}</option>)}
+                    </select>
+                </label>
+                <label class="text-sm">
+                    <span class="sr-only">Voice</span>
+                    <select class="field" data-nawa-speaker aria-label="Voice">
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                    </select>
+                </label>
+                <label class="col-span-2 text-sm sm:col-span-1">
+                    <span class="sr-only">System</span>
+                    <select class="field" data-nawa-system aria-label="System">
+                        {nawaSystems.map((system) => <option value={system.id}>{system.name}</option>)}
+                    </select>
+                </label>
+            </div>
+            <p class="ur text-xl text-black" lang="ur" data-nawa-text>{nawaSentences[0].text}</p>
+            <Player src={first} label="Nawa sample" />
+        </div>
+        <div class="panel space-y-2">
+            <p class="text-base text-black">Aegis <span class="note">· Piper voice</span></p>
+            {aegisSamples.map((sample) => <Player src={`${hf.aegis}${sample.file}`} label={`Aegis ${sample.label}`} compact />)}
+        </div>
+        <SpaceEmbed title="Cadenza TTS" space={spaces.cadenza} height="48rem" />
+        <p class="note">All audio is synthetic.</p>
+    </section>
+
+    <section class="space-y-4" id="kinnow" data-reveal-on-scroll>
+        <h2>Autocorrect</h2>
+        <KinnowPanel />
+    </section>
+
+    <section class="space-y-4" id="zabar" data-reveal-on-scroll>
+        <h2>Diacritics</h2>
+        <div class="panel" data-zabar>
+            <p class="ur zabar-text text-2xl text-black" lang="ur" data-zabar-text data-marked={zabarExample.marked} data-plain={zabarExample.plain}>{zabarExample.marked}</p>
+            <div class="btn-row">
+                <button class="btn" type="button" data-zabar-toggle aria-pressed="false">Hide marks</button>
+                <button class="btn" type="button" data-zabar-copy>Copy</button>
+                <a class="note" href={zabarExample.source} target="_blank" rel="noopener noreferrer">Recorded output</a>
+            </div>
+        </div>
+        <ul class="grid grid-cols-3 gap-2" data-stagger>
+            {homographs.map((word) => (
+                <li class="homograph">
+                    <p class="ur-inline text-2xl text-black" lang="ur">{word.plain}</p>
+                    {word.readings.map((reading) => (
+                        <p class="text-sm leading-tight">
+                            <span class="ur-inline text-lg text-black" lang="ur">{reading.marked}</span>
+                            <span class="faded block">{reading.meaning}</span>
+                        </p>
+                    ))}
+                </li>
+            ))}
+        </ul>
+    </section>
+
+    <section class="space-y-4" id="lafzyn" data-reveal-on-scroll>
+        <h2>Urdu to IPA</h2>
+        <div class="panel lafzyn" data-lafzyn>
+            <script type="application/json" set:html={JSON.stringify(lafzynExamples)} />
+            <p class="ur text-3xl text-black text-center" lang="ur" data-urdu>{lafzynExamples[0].urdu}</p>
+            <p class="text-center text-lg"><code class="ipa" data-ipa>{lafzynExamples[0].ipa}</code></p>
+            <p class="note text-center">Recorded outputs from the <a href="https://huggingface.co/mahwizzzz/lafzyn" target="_blank" rel="noopener noreferrer">model card</a></p>
+        </div>
+        <SpaceEmbed title="Lafzyn" space={spaces.lafzyn} height="40rem" />
+    </section>
+
+    <section class="space-y-4" id="challenge" data-reveal-on-scroll>
+        <h2>Word challenge</h2>
+        <WordChallenge />
+    </section>
+
+    <section class="space-y-4" id="arena" data-reveal-on-scroll>
+        <h2>Voice arena</h2>
+        <VoiceArena />
+    </section>
+</BaseLayout>
+
+<style>
+    .zabar-text {
+        transition: opacity 220ms ease, filter 220ms ease;
+    }
+
+    .zabar-text:global(.zabar-swap) {
+        opacity: 0;
+        filter: blur(2px);
+    }
+
+    .lafzyn [data-urdu] {
+        min-height: 4.5rem;
+    }
+
+    .homograph {
+        display: grid;
+        gap: 0.35rem;
+        justify-items: center;
+        text-align: center;
+        border: 1px solid #e4e4e7;
+        border-radius: 0.375rem;
+        padding: 0.5rem 0.25rem;
+    }
+
+    .tts-progress {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 2px;
+        width: 100%;
+        background: #444444;
+        transform-origin: left;
+        transition: transform 120ms linear;
+    }
+
+    .ipa {
+        background: transparent;
+        min-height: 1.75rem;
+    }
+
+    .ipa::after {
+        content: "";
+        display: inline-block;
+        width: 1px;
+        height: 1em;
+        margin-left: 2px;
+        background: #444444;
+        vertical-align: -0.15em;
+        animation: caret 1s steps(1) infinite;
+    }
+
+    @keyframes caret {
+        50% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .zabar-text { transition: none; }
+        .ipa::after { animation: none; }
+    }
+</style>
+
+<script>
+    import { setupPlayers } from "@scripts/playground/audio";
+    import { setupSpaces } from "@scripts/playground/space";
+    import { setupZabar } from "@scripts/playground/zabar";
+    import { setupLafzyn } from "@scripts/playground/lafzyn";
+    import { setupReveal } from "@scripts/playground/motion";
+    import { setupNawaLive } from "@scripts/playground/nawa";
+    import { setupKeys } from "@scripts/playground/keys";
+    import { nawaSentences, nawaFile } from "@data/playground";
+
+    const setupNawa = (root: HTMLElement) => {
+        if (root.dataset.ready) return;
+        root.dataset.ready = "true";
+        const sentence = root.querySelector<HTMLSelectElement>("[data-nawa-sentence]")!;
+        const speaker = root.querySelector<HTMLSelectElement>("[data-nawa-speaker]")!;
+        const system = root.querySelector<HTMLSelectElement>("[data-nawa-system]")!;
+        const text = root.querySelector<HTMLElement>("[data-nawa-text]")!;
+        const player = root.querySelector<HTMLElement>("[data-player]")!;
+        const update = () => {
+            text.textContent = nawaSentences.find((item) => item.id === sentence.value)?.text ?? "";
+            text.classList.remove("fade-in");
+            void text.offsetWidth;
+            text.classList.add("fade-in");
+            player.dataset.src = nawaFile(speaker.value, sentence.value, system.value);
+            player.dispatchEvent(new Event("player:source"));
+        };
+        [sentence, speaker, system].forEach((select) => select.addEventListener("change", update));
+    };
+
+    document.addEventListener("astro:page-load", () => {
+        setupReveal();
+        setupKeys();
+        setupSpaces();
+        document.querySelectorAll<HTMLElement>("[data-nawa]").forEach(setupNawa);
+        document.querySelectorAll<HTMLElement>("[data-nawa-live]").forEach(setupNawaLive);
+        document.querySelectorAll<HTMLElement>("#tts").forEach((root) => setupPlayers(root));
+        document.querySelectorAll<HTMLElement>("[data-zabar]").forEach(setupZabar);
+        document.querySelectorAll<HTMLElement>("[data-lafzyn]").forEach(setupLafzyn);
+    });
+</script>

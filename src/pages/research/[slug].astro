@@ -1,0 +1,182 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { research, type ResearchEntry } from "@data/research";
+import { site } from "@data/site";
+import { long } from "@utils/date";
+import { personSchema } from "@utils/schema";
+
+export function getStaticPaths() {
+    return research.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+
+interface Props {
+    entry: ResearchEntry;
+}
+
+const { entry } = Astro.props;
+const pageUrl = new URL(`/research/${entry.slug}`, Astro.site);
+const published = new Date(entry.date);
+const citeId = `bib-${entry.slug}`;
+
+const scholarly = entry.kind === "Paper" || entry.kind === "Technical report" || entry.kind === "Experiment";
+
+const structured: Record<string, unknown> = entry.kind === "Dataset"
+    ? {
+          "@context": "https://schema.org",
+          "@type": "Dataset",
+          name: entry.title,
+          description: entry.abstract,
+          url: entry.links[0]?.href,
+          creator: personSchema(Astro.site),
+          datePublished: entry.date
+      }
+    : scholarly
+      ? {
+            "@context": "https://schema.org",
+            "@type": "ScholarlyArticle",
+            headline: entry.title,
+            name: entry.title,
+            abstract: entry.abstract,
+            datePublished: entry.date,
+            author: entry.authors.map((name) => ({ "@type": "Person", name })),
+            url: pageUrl,
+            sameAs: entry.links.map((link) => link.href),
+            ...(entry.doi ? { identifier: { "@type": "PropertyValue", propertyID: "DOI", value: entry.doi } } : {}),
+            ...(entry.venue ? { publisher: { "@type": "Organization", name: entry.venue } } : {}),
+            creativeWorkStatus: entry.status
+        }
+      : {
+            "@context": "https://schema.org",
+            "@type": "SoftwareSourceCode",
+            name: entry.title,
+            description: entry.abstract,
+            codeRepository: entry.links[0]?.href,
+            author: personSchema(Astro.site),
+            dateCreated: entry.date
+        };
+
+const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Research", item: new URL("/research", Astro.site) },
+        { "@type": "ListItem", position: 2, name: entry.title, item: pageUrl }
+    ]
+};
+
+const citationMeta = entry.kind === "Paper"
+    ? [
+          { name: "citation_title", content: entry.title },
+          ...entry.authors.map((name) => ({ name: "citation_author", content: name })),
+          { name: "citation_publication_date", content: entry.date.replaceAll("-", "/") },
+          { name: "citation_abstract_html_url", content: pageUrl.toString() },
+          ...(entry.pdf ? [{ name: "citation_pdf_url", content: entry.pdf }] : []),
+          ...(entry.doi ? [{ name: "citation_doi", content: entry.doi }] : []),
+          ...(entry.arxiv ? [{ name: "citation_arxiv_id", content: entry.arxiv }] : [])
+      ]
+    : [];
+
+const description = entry.abstract.length > 158 ? `${entry.abstract.slice(0, 155).trim()}...` : entry.abstract;
+---
+
+<BaseLayout
+    title={`${entry.title} | ${site.name}`}
+    description={description}
+    structuredData={[breadcrumb, structured]}
+    meta={citationMeta}
+>
+    <header class="space-y-4">
+        <p class="text-base"><a href="/research">Research</a></p>
+        <h1>{entry.title}</h1>
+        <div class="meta-row">
+            <span>{entry.authors.join(", ")}</span>
+            <time datetime={entry.date}>{long(published)}</time>
+            <span>{entry.status}{entry.venue ? ` · ${entry.venue}` : ""}</span>
+        </div>
+        {entry.statusNote && <p class="note">{entry.statusNote}</p>}
+        <p class="flex flex-wrap gap-5 text-base">
+            {entry.links.map((link) => (
+                <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+            ))}
+            {entry.pdf && <a href={entry.pdf} target="_blank" rel="noopener noreferrer">PDF ↗</a>}
+            {entry.demo && <a href={entry.demo}>Live demo</a>}
+            {entry.project && <a href={entry.project}>Project page</a>}
+        </p>
+    </header>
+
+    <article class="content space-y-4">
+        <h2>Abstract</h2>
+        <p>{entry.abstract}</p>
+
+        {entry.findings && (
+            <>
+                <h2>Key findings</h2>
+                <ul>{entry.findings.map((finding) => <li>{finding}</li>)}</ul>
+            </>
+        )}
+
+        {entry.architecture && (
+            <>
+                <h2>Architecture</h2>
+                <p>{entry.architecture}</p>
+            </>
+        )}
+
+        {entry.dataset && (
+            <>
+                <h2>Data</h2>
+                <p>{entry.dataset}</p>
+            </>
+        )}
+
+        {entry.metrics && (
+            <>
+                <h2>Evaluation</h2>
+                <table>
+                    <tr><th>Metric</th><th>Value</th></tr>
+                    {entry.metrics.map((metric) => (
+                        <tr><td>{metric.label}</td><td>{metric.value}</td></tr>
+                    ))}
+                </table>
+                <p class="note">Each number comes from the linked paper, model card or evaluation record. See <a href="/benchmarks">benchmarks</a> for protocols.</p>
+            </>
+        )}
+
+        {entry.limitations && (
+            <>
+                <h2>Limitations</h2>
+                <p>{entry.limitations}</p>
+            </>
+        )}
+    </article>
+
+    {
+        entry.bibtex && (
+            <section class="space-y-3">
+                <h2>Cite</h2>
+                <pre class="overflow-x-auto text-sm"><code id={citeId}>{entry.bibtex}</code></pre>
+                <div class="btn-row">
+                    <button class="btn" type="button" data-copy-target={citeId}>Copy BibTeX</button>
+                    <button class="btn" type="button" data-bib-download={citeId} data-bib-name={`${entry.slug}.bib`}>Download .bib</button>
+                </div>
+            </section>
+        )
+    }
+</BaseLayout>
+
+<script>
+    import { downloadText } from "@scripts/copy";
+
+    const bind = () => {
+        document.querySelectorAll<HTMLButtonElement>("[data-bib-download]").forEach((button) => {
+            if (button.dataset.ready) return;
+            button.dataset.ready = "true";
+            button.addEventListener("click", () => {
+                const source = document.getElementById(button.dataset.bibDownload ?? "");
+                if (source) downloadText(source.textContent ?? "", button.dataset.bibName ?? "citation.bib", "application/x-bibtex");
+            });
+        });
+    };
+
+    document.addEventListener("astro:page-load", bind);
+</script>

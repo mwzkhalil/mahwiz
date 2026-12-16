@@ -7,6 +7,7 @@ featured: true
 createdAt: 2026-01-01
 site: https://huggingface.co/ProximaAI/urnova-95m
 tags: [Urdu NLP, ModernBERT, Transformers]
+related: [looped-modernbert]
 ---
 
 I built URNOVA-95M as an Urdu-first encoder with an 8,192-token context window. I benchmarked it on the POLAR binary polarization task.

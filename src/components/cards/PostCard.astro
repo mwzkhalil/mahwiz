@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { long } from "@utils/date";
+import { readingTime } from "@utils/posts";
 
 interface Props {
     post: CollectionEntry<"posts">;
@@ -16,6 +17,8 @@ const { post } = Astro.props;
             <time datetime={post.data.createdAt.toISOString()}>
                 {long(post.data.createdAt)}
             </time>
+            {post.data.category && <span> · {post.data.category}</span>}
+            <span> · {readingTime(post)} read</span>
         </p>
     </a>
 </article>

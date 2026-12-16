@@ -1,0 +1,27 @@
+---
+interface Props {
+    title: string;
+    space: { url: string; page: string; id: string };
+    microphone?: boolean;
+    height?: string;
+}
+
+const { title, space, microphone = false, height = "44rem" } = Astro.props;
+---
+
+<div class="space-y-3" data-space data-url={space.url} data-api={`https://huggingface.co/api/spaces/${space.id}`} data-title={title} data-mic={microphone ? "true" : "false"} style={`--space-height: ${height}`}>
+    <div class="btn-row">
+        <button class="btn" type="button" data-space-open>Open {title}</button>
+        <a class="note" href={space.page} target="_blank" rel="noopener noreferrer">Hugging Face ↗</a>
+        <span class="note" data-space-status></span>
+    </div>
+    <div data-space-frame></div>
+</div>
+
+<style>
+    [data-space-frame] :global(iframe) {
+        aspect-ratio: auto;
+        height: var(--space-height);
+        border: 1px solid #e4e4e7;
+    }
+</style>

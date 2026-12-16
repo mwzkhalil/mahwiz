@@ -26,16 +26,16 @@ const links: LinkItem[] = [
         active: pathname.includes("/projects")
     },
     {
-        label: "Skills",
-        href: "/skills",
-        event: "link-skills",
-        active: pathname.includes("/skills")
+        label: "Playground",
+        href: "/playground",
+        event: "link-playground",
+        active: pathname.includes("/playground")
     },
     {
-        label: "Experience",
-        href: "/experience",
-        event: "link-experience",
-        active: pathname.includes("/experience")
+        label: "Research",
+        href: "/research",
+        event: "link-research",
+        active: ["/research", "/benchmarks", "/models"].some((path) => pathname.includes(path))
     },
     {
         label: "Blog",
@@ -44,16 +44,16 @@ const links: LinkItem[] = [
         active: pathname.includes("/blog")
     },
     {
-        label: "Education",
-        href: "/education",
-        event: "link-education",
-        active: pathname.includes("/education")
+        label: "Experience",
+        href: "/experience",
+        event: "link-experience",
+        active: pathname.includes("/experience")
     },
     {
-        label: "Certs",
-        href: "/certifications",
-        event: "link-certifications",
-        active: pathname.includes("/certifications")
+        label: "About",
+        href: "/about",
+        event: "link-about",
+        active: ["/about", "/skills", "/education", "/certifications"].some((path) => pathname.includes(path))
     }
 ];
 ---

@@ -1,5 +1,7 @@
 ---
 import ProjectDetails from "@components/content/ProjectDetails.astro";
+import ProjectCard from "@components/cards/ProjectCard.astro";
+import Pipeline from "@components/content/Pipeline.astro";
 import TableOfContents from "@components/content/TableOfContents.astro";
 import ContentLayout from "@layouts/ContentLayout.astro";
 import { getCollection, render } from "astro:content";
@@ -15,6 +17,24 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
+const allProjects = await getCollection("projects");
+const related = (project.data.related ?? [])
+    .map((id) => allProjects.find((entry) => entry.id === id))
+    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+const citeId = `cite-${project.id}`;
+const sourceCode = project.data.repo
+    ? [
+          {
+              "@context": "https://schema.org",
+              "@type": "SoftwareSourceCode",
+              name: project.data.title,
+              description: project.data.description,
+              codeRepository: project.data.repo,
+              url: new URL(`/projects/${project.id}`, Astro.site),
+              author: { "@type": "Person", name: "Muhammad Mahwiz Khalil" }
+          }
+      ]
+    : [];
 ---
 
 <ContentLayout
@@ -28,6 +48,7 @@ const { Content, headings } = await render(project);
     createdAt={project.data.createdAt}
     updatedAt={project.data.createdAt}
     wide={true}
+    extraStructuredData={sourceCode}
 >
     <ProjectDetails
         title={project.data.title}
@@ -35,9 +56,35 @@ const { Content, headings } = await render(project);
         site={project.data.site}
         article={project.data.article}
         ctaLabel={project.data.ctaLabel}
+        huggingFace={project.data.huggingFace}
+        paper={project.data.paper}
     />
+    {project.data.pipeline && <Pipeline steps={project.data.pipeline} />}
     <TableOfContents headings={headings} />
     <article class="space-y-4 content">
         <Content />
     </article>
+    {
+        project.data.bibtex && (
+            <section class="space-y-3">
+                <h2>Citation</h2>
+                <pre class="overflow-x-auto text-sm"><code id={citeId}>{project.data.bibtex.trim()}</code></pre>
+                <button class="btn" type="button" data-copy-target={citeId}>Copy BibTeX</button>
+            </section>
+        )
+    }
+    {
+        related.length > 0 && (
+            <section class="space-y-4">
+                <h2>Related projects</h2>
+                <ul class="space-y-4">
+                    {related.map((entry) => (
+                        <li>
+                            <ProjectCard project={entry} />
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        )
+    }
 </ContentLayout>

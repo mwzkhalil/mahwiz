@@ -19,7 +19,13 @@ const projectsCollection = defineCollection({
         article: z.string().url().optional(),
         heroImage: z.string().optional(),
         heroAlt: z.string().optional(),
-        tags: z.array(z.string()).optional()
+        tags: z.array(z.string()).optional(),
+        metric: z.string().optional(),
+        huggingFace: z.string().url().optional(),
+        paper: z.string().url().optional(),
+        related: z.array(z.string()).optional(),
+        bibtex: z.string().optional(),
+        pipeline: z.array(z.string()).optional()
     })
 });
 
@@ -34,7 +40,8 @@ const postsCollection = defineCollection({
         readingTime: z.string().optional(),
         heroImage: z.string().optional(),
         heroAlt: z.string().optional(),
-        tags: z.array(z.string()).optional()
+        tags: z.array(z.string()).optional(),
+        draft: z.boolean().optional()
     })
 });
 

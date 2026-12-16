@@ -7,6 +7,7 @@ featured: true
 createdAt: 2026-01-01
 site: https://huggingface.co/spaces/mahwizzzz/lafzyn
 tags: [Urdu NLP, Phonetics, Qwen]
+related: [zabar-mini, nawa-tts, kinnow]
 ---
 
 Lafzyn converts Urdu script to IPA phonetic transcription. I fine-tuned a Qwen3.5-0.8B model for the task and released a [live demo](https://huggingface.co/spaces/mahwizzzz/lafzyn) and [model card](https://huggingface.co/mahwizzzz/lafzyn).

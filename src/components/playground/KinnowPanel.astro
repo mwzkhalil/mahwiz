@@ -1,0 +1,88 @@
+---
+import { kinnowExamples } from "@data/playground";
+---
+
+<div class="space-y-4" data-kinnow>
+    <p class="ur swap-demo text-2xl text-black" lang="ur" aria-label="ہم عصر کی نماز کے بعد بازار گئے۔">
+        ہم <span class="swap" aria-hidden="true"><span class="swap-old">اثر</span><span class="swap-new">عصر</span></span> کی نماز کے بعد بازار گئے۔
+    </p>
+    <label class="sr-only" for="kinnow-input">Urdu text to check</label>
+    <textarea id="kinnow-input" class="field ur" lang="ur" dir="rtl" rows="2" spellcheck="false" data-input placeholder="یہاں اردو جملہ لکھیں"></textarea>
+    <div class="btn-row" data-stagger>
+        {kinnowExamples.map((example) => (
+            <button class="btn text-sm" type="button" data-example={example.text}>
+                <span class:list={[{ "ur-inline": /[؀-ۿ]/.test(example.label) }]}>{example.label}</span>
+            </button>
+        ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+        <button class="btn" type="button" data-run>Check</button>
+        <div class="btn-row" role="group" aria-label="Correction policy">
+            <span class="note">Policy</span>
+            <button class="btn text-sm" type="button" data-policy="default" aria-pressed="true">Default</button>
+            <button class="btn text-sm" type="button" data-policy="balanced" aria-pressed="false">Balanced</button>
+        </div>
+    </div>
+    <p class="note" data-status role="status">Runs in your browser. Your text stays here.</p>
+    <div class="space-y-3" data-result hidden>
+        <div>
+            <p class="faded text-base">Original</p>
+            <p class="ur text-xl" lang="ur" data-original></p>
+        </div>
+        <div>
+            <p class="faded text-base">Suggested</p>
+            <p class="ur text-xl text-black" lang="ur" data-corrected></p>
+        </div>
+        <ul class="space-y-2" data-changes></ul>
+        <button class="btn" type="button" data-copy>Copy</button>
+    </div>
+</div>
+
+<style>
+    .swap {
+        display: inline-grid;
+        vertical-align: baseline;
+    }
+
+    .swap > span {
+        grid-area: 1 / 1;
+        border-radius: 0.25rem;
+        padding: 0 0.25rem;
+    }
+
+    .swap-old {
+        animation: swap-out 4s ease-in-out infinite;
+    }
+
+    .swap-new {
+        background: #f4f4f5;
+        animation: swap-in 4s ease-in-out infinite;
+    }
+
+    @keyframes swap-out {
+        0%, 35% { opacity: 1; text-decoration: none; }
+        45% { opacity: 1; text-decoration: line-through; }
+        58%, 90% { opacity: 0; }
+        100% { opacity: 1; }
+    }
+
+    @keyframes swap-in {
+        0%, 48% { opacity: 0; }
+        60%, 90% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .swap-old { display: none; }
+        .swap-old,
+        .swap-new { animation: none; opacity: 1; }
+    }
+</style>
+
+<script>
+    import { setupKinnow } from "@scripts/playground/kinnow";
+
+    document.addEventListener("astro:page-load", () =>
+        document.querySelectorAll<HTMLElement>("[data-kinnow]").forEach(setupKinnow)
+    );
+</script>

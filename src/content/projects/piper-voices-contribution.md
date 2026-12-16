@@ -10,6 +10,7 @@ site: https://huggingface.co/rhasspy/piper-voices/discussions/89
 ctaLabel: View merged contribution
 proof: ["Merged PR #89", "601 lines added", "22.05 kHz voice"]
 tags: [Open Source, Piper, Urdu TTS]
+related: [aegis-tts, cadenza-tts]
 ---
 
 My [contribution #89](https://huggingface.co/rhasspy/piper-voices/discussions/89) added **Aegis**, a female Urdu voice, to the Rhasspy Piper Voices catalog. It was **merged** with the ONNX model, Piper config, model card, sample audio, and `voices.json` entry.

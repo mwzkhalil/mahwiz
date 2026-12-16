@@ -10,6 +10,7 @@ site: https://huggingface.co/mahwizzzz/moonshine-tiny-ur
 ctaLabel: View model and results
 proof: ["27.1M parameters", "24.3% UrduSpeech WER", "5 training sources"]
 tags: [Urdu ASR, Moonshine, Edge AI]
+related: [urdu-streaming-asr, nawa-tts]
 ---
 
 I fine-tuned **Moonshine Tiny** for Urdu speech recognition and released the **27.1M-parameter** model with training sources and evaluation results.

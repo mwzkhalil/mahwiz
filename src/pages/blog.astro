@@ -1,13 +1,10 @@
 ---
 import PostCard from "@components/cards/PostCard.astro";
-import { getCollection } from "astro:content";
+import { publishedPosts } from "@utils/posts";
 import ListLayout from "@layouts/ListLayout.astro";
 import { site } from "@data/site";
 
-const unsortedPosts = await getCollection("posts");
-const posts = unsortedPosts.sort(
-    (a, b) => b.data.createdAt.getTime() - a.data.createdAt.getTime()
-);
+const posts = await publishedPosts();
 ---
 
 <ListLayout
@@ -18,6 +15,7 @@ const posts = unsortedPosts.sort(
     <header>
         <h1>{`Blogs (${posts.length})`}</h1>
         <p>{site.sections.posts}</p>
+        <p class="text-base"><a href="/rss.xml">RSS feed</a></p>
     </header>
     <ul class="space-y-4">
         {

@@ -1,0 +1,17 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { site } from "@data/site";
+---
+
+<BaseLayout title={`Page not found | ${site.name}`} description="This page does not exist.">
+    <header>
+        <h1>Page not found</h1>
+        <p>This page does not exist or has moved.</p>
+    </header>
+    <p class="flex flex-wrap gap-5">
+        <a href="/">Home</a>
+        <a href="/projects">Projects</a>
+        <a href="/playground">Playground</a>
+        <a href="/research">Research</a>
+    </p>
+</BaseLayout>

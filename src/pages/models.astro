@@ -1,0 +1,101 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { models, tags } from "@data/models";
+import { site } from "@data/site";
+import { short } from "@utils/date";
+
+const description = "Every model and dataset I have released.";
+const sorted = [...models].sort((a, b) => b.released.localeCompare(a.released));
+
+const list = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Models and datasets by Muhammad Mahwiz Khalil",
+    itemListElement: sorted.map((model, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: model.name,
+        url: model.huggingFace ?? model.github
+    }))
+};
+---
+
+<BaseLayout title={`${site.name} | Models`} description={description} structuredData={[list]}>
+    <header>
+        <h1>Models</h1>
+        <p>{description}</p>
+    </header>
+
+    <div class="space-y-3">
+        <label class="sr-only" for="model-search">Search models</label>
+        <input id="model-search" class="field" type="search" placeholder="Search by name or purpose" data-model-search />
+        <div class="btn-row" role="group" aria-label="Filter by type">
+            <button class="btn text-sm" type="button" data-tag="all" aria-pressed="true">All</button>
+            {tags.map((tag) => <button class="btn text-sm" type="button" data-tag={tag} aria-pressed="false">{tag}</button>)}
+        </div>
+        <p class="note" data-model-count role="status"></p>
+    </div>
+
+    <ul class="space-y-3" data-model-list>
+        {
+            sorted.map((model) => (
+                <li data-model data-tags={model.tags.join("|")} data-search={`${model.name} ${model.purpose}`.toLowerCase()}>
+                    <article class="card py-2">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                            <h4 class="card-title">{model.name}</h4>
+                            <span class="note">{short(new Date(model.released))}</span>
+                        </div>
+                        <p class="card-copy faded">
+                            {[model.purpose, model.params && `${model.params} params`, model.size, model.licence, model.access].filter(Boolean).join(" · ")}
+                        </p>
+                        <p class="flex flex-wrap gap-4 text-base">
+                            {model.huggingFace && <a href={model.huggingFace} target="_blank" rel="noopener noreferrer">Hugging Face</a>}
+                            {model.github && <a href={model.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
+                            {model.demo && <a href={model.demo}>Demo</a>}
+                            {model.docs && <a href={model.docs}>Details</a>}
+                        </p>
+                    </article>
+                </li>
+            ))
+        }
+    </ul>
+    <p class="note" data-model-empty hidden>Nothing matches. Try another word or filter.</p>
+</BaseLayout>
+
+<script>
+    const setup = () => {
+        const search = document.querySelector<HTMLInputElement>("[data-model-search]");
+        if (!search || search.dataset.ready) return;
+        search.dataset.ready = "true";
+        const buttons = document.querySelectorAll<HTMLButtonElement>("[data-tag]");
+        const items = document.querySelectorAll<HTMLElement>("[data-model]");
+        const count = document.querySelector<HTMLElement>("[data-model-count]")!;
+        const empty = document.querySelector<HTMLElement>("[data-model-empty]")!;
+        let tag = "all";
+
+        const apply = () => {
+            const query = search.value.trim().toLowerCase();
+            let shown = 0;
+            items.forEach((item) => {
+                const match =
+                    (tag === "all" || (item.dataset.tags ?? "").split("|").includes(tag)) &&
+                    (!query || (item.dataset.search ?? "").includes(query));
+                item.hidden = !match;
+                if (match) shown++;
+            });
+            count.textContent = shown === items.length ? "" : `${shown} of ${items.length}`;
+            empty.hidden = shown > 0;
+        };
+
+        search.addEventListener("input", apply);
+        buttons.forEach((button) =>
+            button.addEventListener("click", () => {
+                tag = button.dataset.tag ?? "all";
+                buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                apply();
+            })
+        );
+    };
+
+    document.addEventListener("astro:page-load", setup);
+</script>
