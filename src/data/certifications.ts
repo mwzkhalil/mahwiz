@@ -1,13 +1,11 @@
 export interface Certification {
     title: string;
     issuer: string;
-    /** Issue month as shown on LinkedIn, e.g. "Jun 2026". */
     issued: string;
     credentialId?: string;
     credentialUrl?: string;
 }
 
-/** Ordered newest first. Source: LinkedIn "Licenses & certifications". */
 export const certifications: Certification[] = [
     {
         title: "AI Security & Governance",
