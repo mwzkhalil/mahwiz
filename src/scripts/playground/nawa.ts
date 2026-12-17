@@ -1,3 +1,5 @@
+import { track } from "@scripts/track";
+
 interface Reply {
     id: number;
     ok?: boolean;
@@ -69,6 +71,7 @@ export const setupNawaLive = (root: HTMLElement) => {
         run.disabled = false;
         if (!reply.ok || !reply.wav) {
             console.error(reply.error);
+            track("tts_error", { reason: reply.error === "No Urdu letters to read." ? "no_urdu" : "load" });
             status.textContent = reply.error === "No Urdu letters to read." ? reply.error : "Nawa could not load. Check your connection and try again.";
             return;
         }
@@ -78,6 +81,7 @@ export const setupNawaLive = (root: HTMLElement) => {
         player.querySelector<HTMLAnchorElement>("[data-download]")?.setAttribute("download", "nawa.wav");
         player.dispatchEvent(new Event("player:source"));
         output.hidden = false;
+        track("tts_speak", { voice: voice.value, pace: Number(pace.value), model: reply.model ?? "", ms: Math.round(reply.ms ?? 0) });
         status.textContent = `${reply.seconds?.toFixed(1)} s of audio in ${((reply.ms ?? 0) / 1000).toFixed(2)} s, ${reply.model}, in your browser`;
         player.querySelector<HTMLButtonElement>("[data-play]")?.click();
     });

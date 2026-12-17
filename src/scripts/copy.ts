@@ -1,3 +1,5 @@
+import { track } from "@scripts/track";
+
 const flash = (button: HTMLElement, label: string) => {
     const original = button.dataset.label ?? button.textContent ?? "";
     button.dataset.label = original;
@@ -35,7 +37,10 @@ const bind = () => {
         button.dataset.copyReady = "true";
         button.addEventListener("click", () => {
             const target = document.getElementById(button.dataset.copyTarget ?? "");
-            if (target) copyText(target.textContent?.trim() ?? "", button);
+            if (target) {
+                copyText(target.textContent?.trim() ?? "", button);
+                track("copy", { target: button.dataset.copyTarget ?? "" });
+            }
         });
     });
 };

@@ -1,3 +1,5 @@
+import { track } from "@scripts/track";
+
 const describe = (stage: string | undefined) => {
     if (stage === "RUNNING") return "Live";
     if (stage === "SLEEPING" || stage === "PAUSED") return "Waking up, about a minute";
@@ -15,6 +17,7 @@ export const setupSpace = (root: HTMLElement) => {
 
     button.addEventListener("click", async () => {
         button.disabled = true;
+        track("demo_open", { demo: root.dataset.title ?? "" });
         status.textContent = "Checking";
         let stage: string | undefined;
         try {

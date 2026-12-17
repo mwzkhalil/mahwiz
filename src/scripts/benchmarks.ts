@@ -1,6 +1,7 @@
 import { downloadText } from "@scripts/copy";
 import type { Benchmark } from "@data/benchmarks";
 import { countUp } from "@scripts/animate";
+import { track } from "@scripts/track";
 
 const fmt = (value: number | null | undefined, unit?: string) =>
     value === null || value === undefined ? "n/a" : `${value}${unit === "%" ? "%" : unit === "×" ? "×" : unit ? ` ${unit}` : ""}`;
@@ -91,6 +92,7 @@ const setup = (root: HTMLElement) => {
 
     root.querySelectorAll<HTMLButtonElement>("[data-download]").forEach((button) =>
         button.addEventListener("click", () => {
+            track("benchmark_download", { benchmark: benchmark.id, format: button.dataset.download ?? "" });
             if (button.dataset.download === "csv") downloadText(csv(benchmark), `${benchmark.id}.csv`, "text/csv");
             else downloadText(JSON.stringify(benchmark, null, 2), `${benchmark.id}.json`, "application/json");
         })

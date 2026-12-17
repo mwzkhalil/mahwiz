@@ -1,0 +1,55 @@
+---
+const ga = import.meta.env.PUBLIC_GA_ID ?? "";
+const clarity = import.meta.env.PUBLIC_CLARITY_ID ?? "";
+---
+
+{
+    (ga || clarity) && (
+        <script is:inline define:vars={{ ga, clarity }}>
+            if (!window.__tracking) {
+                window.__tracking = true;
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function () {
+                    window.dataLayer.push(arguments);
+                };
+                if (ga) {
+                    window.gtag("js", new Date());
+                    window.gtag("config", ga, { send_page_view: false, anonymize_ip: true });
+                }
+                if (clarity) {
+                    window.clarity =
+                        window.clarity ||
+                        function () {
+                            (window.clarity.q = window.clarity.q || []).push(arguments);
+                        };
+                }
+                const load = () => {
+                    if (ga) {
+                        const tag = document.createElement("script");
+                        tag.async = true;
+                        tag.src = "https://www.googletagmanager.com/gtag/js?id=" + ga;
+                        document.head.appendChild(tag);
+                    }
+                    if (clarity) {
+                        const tag = document.createElement("script");
+                        tag.async = true;
+                        tag.src = "https://www.clarity.ms/tag/" + clarity;
+                        document.head.appendChild(tag);
+                    }
+                };
+                const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 1500));
+                if (document.readyState === "complete") idle();
+                else window.addEventListener("load", idle, { once: true });
+                document.addEventListener("astro:page-load", () => {
+                    if (ga) {
+                        window.gtag("event", "page_view", {
+                            page_location: location.href,
+                            page_path: location.pathname,
+                            page_title: document.title
+                        });
+                    }
+                });
+            }
+        </script>
+    )
+}
