@@ -18,7 +18,7 @@ const PROTECTED = new RegExp(
     "iuy"
 );
 
-let session, ort, words, ids, graph, curated, thresholds;
+let session, runtime, words, ids, graph, curated, thresholds;
 
 const isArabic = (c) => {
     const n = c.codePointAt(0);
@@ -91,9 +91,9 @@ const cached = async (name) => {
 const load = async () => {
     if (session) return;
     importScripts(ORT + "ort.wasm.min.js");
-    ort = self.ort;
-    ort.env.wasm.wasmPaths = ORT;
-    ort.env.wasm.numThreads = 1;
+    runtime = self.ort;
+    runtime.env.wasm.wasmPaths = ORT;
+    runtime.env.wasm.numThreads = 1;
     const [model, resources, policy, balanced] = await Promise.all([
         cached("model.onnx").then((r) => r.arrayBuffer()),
         cached("resources.json").then((r) => r.json()),
@@ -105,7 +105,7 @@ const load = async () => {
     graph = resources.candidates;
     curated = (resources.curated ?? []).map((row) => new Set(row));
     thresholds = { default: policy.threshold, balanced: balanced.threshold };
-    session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ["wasm"] });
+    session = await runtime.InferenceSession.create(new Uint8Array(model), { executionProviders: ["wasm"] });
 };
 
 const row = (id) => {
@@ -144,9 +144,9 @@ const decisions = async (text) => {
                 c.forEach((v, k) => (cand[z * WIDTH + k] = BigInt(v)));
             });
             const result = await session.run({
-                left: new ort.Tensor("int64", left, [n, LEFT]),
-                right: new ort.Tensor("int64", right, [n, RIGHT]),
-                candidates: new ort.Tensor("int64", cand, [n, WIDTH])
+                left: new runtime.Tensor("int64", left, [n, LEFT]),
+                right: new runtime.Tensor("int64", right, [n, RIGHT]),
+                candidates: new runtime.Tensor("int64", cand, [n, WIDTH])
             });
             const scores = result.scores.data;
             batch.forEach((p, z) => {

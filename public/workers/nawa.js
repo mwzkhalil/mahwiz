@@ -67,7 +67,7 @@ const BASE = "https://huggingface.co/mahwizzzz/Nawa-TTS/resolve/257e15bd77f8ee0e
 const CACHE = "nawa-257e15b";
 const SPEAKERS = { female: 0, male: 1 };
 
-let session, symbols, ort, loaded;
+let session, symbols, runtime, loaded;
 
 const cached = async (name) => {
     const url = BASE + name;
@@ -112,20 +112,20 @@ const readWithProgress = async (response, report) => {
 const load = async (report) => {
     if (session) return;
     importScripts(ORT + "ort.wasm.min.js");
-    ort = self.ort;
-    ort.env.wasm.wasmPaths = ORT;
-    ort.env.wasm.numThreads = 1;
+    runtime = self.ort;
+    runtime.env.wasm.wasmPaths = ORT;
+    runtime.env.wasm.numThreads = 1;
     const tokenizer = await (await cached("tokenizer.json")).json();
     if (tokenizer.strategy !== "grapheme") throw new Error(`Unsupported tokenizer ${tokenizer.strategy}`);
     symbols = new Map(tokenizer.symbols.map((s, i) => [s, i]));
     let model;
     try {
         model = await readWithProgress(await cached("nawa_int8.onnx"), report);
-        session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+        session = await runtime.InferenceSession.create(model, { executionProviders: ["wasm"] });
         loaded = "INT8";
     } catch {
         model = await readWithProgress(await cached("nawa_fp16.onnx"), report);
-        session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+        session = await runtime.InferenceSession.create(model, { executionProviders: ["wasm"] });
         loaded = "FP16";
     }
 };
@@ -160,9 +160,9 @@ self.onmessage = async (event) => {
         const ids = [...normalized].map((c) => symbols.get(c) ?? 1);
         const started = performance.now();
         const result = await session.run({
-            tokens: new ort.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
-            speaker: new ort.Tensor("int64", BigInt64Array.from([BigInt(SPEAKERS[speaker] ?? 0)]), [1]),
-            pace: new ort.Tensor("float32", Float32Array.from([pace]), [1])
+            tokens: new runtime.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+            speaker: new runtime.Tensor("int64", BigInt64Array.from([BigInt(SPEAKERS[speaker] ?? 0)]), [1]),
+            pace: new runtime.Tensor("float32", Float32Array.from([pace]), [1])
         });
         const output = result[session.outputNames[0]];
         const samples = output.data.subarray(0, output.dims[output.dims.length - 1]);
