@@ -1,6 +1,5 @@
 import { site } from "@data/site";
 
-/** schema.org Person node describing the site owner. */
 export const personSchema = (siteUrl: URL | undefined) => ({
     "@type": "Person",
     name: site.fullName,

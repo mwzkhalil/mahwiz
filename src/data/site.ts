@@ -1,9 +1,3 @@
-/**
- * Site identity and global copy.
- * Everything that describes who the site belongs to lives here so that
- * layouts, SEO metadata and pages share a single source of truth.
- */
-
 export const site = {
     url: "https://mahwiz.me",
     domain: "mahwiz.me",

@@ -1,3 +1,12 @@
+@font-face {
+    font-family: "Jameel Noori Nastaleeq";
+    src: url("/fonts/jameel-noori-nastaleeq.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -328,7 +337,7 @@
     }
 
     .ur {
-        font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+        font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
         direction: rtl;
         unicode-bidi: isolate;
         line-height: 2.3 !important;
@@ -336,7 +345,7 @@
     }
 
     .ur-inline {
-        font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+        font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
         unicode-bidi: isolate;
         line-height: 2.2 !important;
     }
