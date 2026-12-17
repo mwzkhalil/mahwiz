@@ -1,5 +1,6 @@
 import { bidi } from "@scripts/bidi";
 import { copyText } from "@scripts/copy";
+import { track } from "@scripts/track";
 import { reduced } from "@scripts/playground/motion";
 
 interface Item {
@@ -84,6 +85,7 @@ export const setupChallenge = (root: HTMLElement) => {
         const correct = option === item.answer;
         answered++;
         if (correct) right++;
+        track("challenge_answer", { question: index + 1, kind: item.kind, correct });
         choices.querySelectorAll("button").forEach((button) => {
             button.disabled = true;
             if (button.textContent === option) button.classList.add(correct ? "is-right" : "is-wrong");
@@ -129,6 +131,7 @@ export const setupChallenge = (root: HTMLElement) => {
         sentence.textContent = "";
         choices.replaceChildren();
         prompt.textContent = "Done.";
+        track("challenge_complete", { score: right, total: items.length });
         const share = document.createElement("button");
         share.type = "button";
         share.className = "btn fade-in";

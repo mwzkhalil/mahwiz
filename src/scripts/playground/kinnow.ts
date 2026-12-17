@@ -1,4 +1,5 @@
 import { copyText } from "@scripts/copy";
+import { track } from "@scripts/track";
 import { bidi } from "@scripts/bidi";
 import { typeInto, whenVisible } from "@scripts/playground/motion";
 
@@ -147,6 +148,7 @@ export const setupKinnow = (root: HTMLElement) => {
         thresholds = reply.thresholds ?? thresholds;
         undone.clear();
         status.textContent = `Ran in your browser in ${Math.round(reply.ms ?? 0)} ms.`;
+        track("kinnow_check", { policy, suggestions: active().length, ms: Math.round(reply.ms ?? 0) });
         render();
     };
 

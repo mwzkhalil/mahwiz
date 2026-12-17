@@ -1,3 +1,5 @@
+import { track } from "@scripts/track";
+
 interface System {
     id: string;
     name: string;
@@ -83,6 +85,12 @@ export const setupArena = (root: HTMLElement) => {
             votes.forEach((other) => {
                 other.disabled = true;
                 other.setAttribute("aria-pressed", String(other === button));
+            });
+            track("arena_vote", {
+                choice: choice ?? "",
+                winner: choice === "a" ? pair[0].id : choice === "b" ? pair[1].id : "none",
+                a: pair[0].id,
+                b: pair[1].id
             });
             if (choice === "a" || choice === "b") {
                 const winner = pair[choice === "a" ? 0 : 1];

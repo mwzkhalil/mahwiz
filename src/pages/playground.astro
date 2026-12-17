@@ -53,7 +53,7 @@ const app = {
         <div class="panel relative overflow-hidden" data-nawa-live>
             <span class="tts-progress" data-tts-progress hidden aria-hidden="true"></span>
             <label class="sr-only" for="tts-input">Urdu text to speak</label>
-            <textarea id="tts-input" class="field ur" lang="ur" dir="rtl" rows="2" spellcheck="false" data-tts-input>{ttsExamples[0]}</textarea>
+            <textarea id="tts-input" class="field ur" lang="ur" dir="rtl" rows="2" spellcheck="false" data-clarity-mask="true" data-tts-input>{ttsExamples[0]}</textarea>
             <div class="btn-row" data-stagger>
                 {ttsExamples.map((example) => (
                     <button class="btn ur-inline text-sm" type="button" lang="ur" data-tts-example={example}>{example}</button>

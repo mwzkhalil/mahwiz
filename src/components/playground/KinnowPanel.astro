@@ -7,7 +7,7 @@ import { kinnowExamples } from "@data/playground";
         ہم <span class="swap" aria-hidden="true"><span class="swap-old">اثر</span><span class="swap-new">عصر</span></span> کی نماز کے بعد بازار گئے۔
     </p>
     <label class="sr-only" for="kinnow-input">Urdu text to check</label>
-    <textarea id="kinnow-input" class="field ur" lang="ur" dir="rtl" rows="2" spellcheck="false" data-input placeholder="یہاں اردو جملہ لکھیں"></textarea>
+    <textarea id="kinnow-input" class="field ur" lang="ur" dir="rtl" rows="2" spellcheck="false" data-clarity-mask="true" data-input placeholder="یہاں اردو جملہ لکھیں"></textarea>
     <div class="btn-row" data-stagger>
         {kinnowExamples.map((example) => (
             <button class="btn text-sm" type="button" data-example={example.text}>
@@ -27,11 +27,11 @@ import { kinnowExamples } from "@data/playground";
     <div class="space-y-3" data-result hidden>
         <div>
             <p class="faded text-base">Original</p>
-            <p class="ur text-xl" lang="ur" data-original></p>
+            <p class="ur text-xl" lang="ur" data-clarity-mask="true" data-original></p>
         </div>
         <div>
             <p class="faded text-base">Suggested</p>
-            <p class="ur text-xl text-black" lang="ur" data-corrected></p>
+            <p class="ur text-xl text-black" lang="ur" data-clarity-mask="true" data-corrected></p>
         </div>
         <ul class="space-y-2" data-changes></ul>
         <button class="btn" type="button" data-copy>Copy</button>
