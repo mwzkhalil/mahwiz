@@ -1,0 +1,321 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { site } from "@data/site";
+import { slides, summary, asOf } from "@data/wrap2026";
+import WrapOverlay from "@components/wrap/WrapOverlay.astro";
+
+const description = "My 2026 in Urdu AI: 23 models, a first arXiv paper, a merged Piper voice and a 159,824-parameter diacritizer.";
+const max = (bars: { value: number }[]) => Math.max(...bars.map((bar) => bar.value));
+---
+
+<BaseLayout title={`2026 Wrapped | ${site.name}`} description={description}>
+    <header>
+        <h1>2026, wrapped</h1>
+        <p class="note">Numbers as of {asOf}.</p>
+    </header>
+
+    <WrapOverlay mode="always" />
+    <p><button class="btn" type="button" data-wrap-open>Play full screen with music</button></p>
+
+    <section class="wrap" data-wrap aria-label="2026 in review">
+        <div class="wrap-bars" aria-hidden="true">
+            {slides.map(() => <span><i></i></span>)}
+            <span><i></i></span>
+        </div>
+        <ol class="wrap-slides">
+            {
+                slides.map((slide, i) => (
+                    <li class="wrap-slide" data-slide={i}>
+                        <p class="wrap-kicker">{slide.kicker}</p>
+                        {slide.value && <p class="wrap-value tabular-nums" data-value>{slide.value}</p>}
+                        <h2 class="wrap-title">{slide.title}</h2>
+                        {slide.bars && (
+                            <ul class="wrap-chart">
+                                {slide.bars.map((bar, j) => (
+                                    <li style={`--h: ${(bar.value / max(slide.bars!)) * 100}%; --j: ${j}`}>
+                                        <span class="wrap-col"></span>
+                                        <span class="wrap-label">{bar.label}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {slide.detail && <p class="wrap-detail">{slide.detail}</p>}
+                        {slide.href && (
+                            <a class="wrap-link" href={slide.href} target={slide.href.startsWith("http") ? "_blank" : undefined} rel={slide.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+                                {slide.link} →
+                            </a>
+                        )}
+                    </li>
+                ))
+            }
+            <li class="wrap-slide" data-slide={slides.length}>
+                <p class="wrap-kicker">The year in one card</p>
+                <ul class="wrap-summary">
+                    {summary.map((item) => (
+                        <li>
+                            <span class="wrap-sum-value tabular-nums" data-value>{item.value}</span>
+                            <span class="wrap-sum-label">{item.label}</span>
+                        </li>
+                    ))}
+                </ul>
+                <div class="btn-row wrap-actions">
+                    <button class="btn" type="button" data-wrap-replay>Replay</button>
+                    <button class="btn" type="button" data-wrap-share>Copy my 2026</button>
+                </div>
+            </li>
+        </ol>
+        <button class="wrap-zone wrap-prev" type="button" aria-label="Previous" data-wrap-prev></button>
+        <button class="wrap-zone wrap-next" type="button" aria-label="Next" data-wrap-next></button>
+    </section>
+    <p class="note hidden md:block" data-wrap-hint>Arrow keys to move, space to pause.</p>
+</BaseLayout>
+
+<style>
+    .wrap {
+        position: relative;
+        border: 1px solid #e4e4e7;
+        border-radius: 1.25rem;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .wrap-bars {
+        display: none;
+    }
+
+    .wrap-slides {
+        display: grid;
+        gap: 0;
+    }
+
+    .wrap-slide {
+        padding: 2rem 1.5rem;
+        border-bottom: 1px solid #e4e4e7;
+    }
+
+    .wrap-kicker {
+        font-size: 0.95rem;
+        color: #767676;
+    }
+
+    .wrap-value {
+        font-family: "Alice", serif;
+        font-size: clamp(3.5rem, 12vw, 6.5rem);
+        line-height: 1;
+        color: #000;
+        margin: 0.5rem 0;
+        letter-spacing: -0.02em;
+    }
+
+    .wrap-title {
+        padding-top: 0.25rem;
+        font-size: clamp(1.5rem, 4vw, 2.1rem);
+        line-height: 1.2;
+    }
+
+    .wrap-detail {
+        margin-top: 0.75rem;
+        color: #444444;
+    }
+
+    .wrap-link {
+        display: inline-block;
+        margin-top: 1rem;
+        position: relative;
+        z-index: 3;
+    }
+
+    .wrap-chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.5rem;
+        height: 10rem;
+        margin-top: 1.25rem;
+    }
+
+    .wrap-chart li {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .wrap-col {
+        display: block;
+        width: 100%;
+        height: var(--h);
+        background: #444444;
+        border-radius: 0.35rem 0.35rem 0.15rem 0.15rem;
+        transform-origin: bottom;
+    }
+
+    .wrap-chart li:first-child .wrap-col {
+        background: #000;
+    }
+
+    .wrap-label {
+        font-size: 0.8rem;
+        color: #767676;
+    }
+
+    .wrap-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem 1rem;
+        margin-top: 1.25rem;
+    }
+
+    .wrap-sum-value {
+        display: block;
+        font-family: "Alice", serif;
+        font-size: 2.5rem;
+        line-height: 1;
+        color: #000;
+    }
+
+    .wrap-sum-label {
+        color: #767676;
+        font-size: 0.95rem;
+    }
+
+    .wrap-actions {
+        margin-top: 1.5rem;
+        position: relative;
+        z-index: 3;
+    }
+
+    .wrap-zone {
+        display: none;
+    }
+
+    .wrap:global(.live) {
+        min-height: min(78vh, 40rem);
+        touch-action: manipulation;
+        user-select: none;
+    }
+
+    .wrap:global(.live) .wrap-bars {
+        display: flex;
+        gap: 4px;
+        position: absolute;
+        inset: 0.9rem 1rem auto;
+        z-index: 4;
+    }
+
+    .wrap:global(.live) .wrap-bars span {
+        flex: 1;
+        height: 3px;
+        background: #e4e4e7;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .wrap:global(.live) .wrap-bars i {
+        display: block;
+        height: 100%;
+        width: 100%;
+        background: #444444;
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    .wrap:global(.live) .wrap-slides {
+        position: absolute;
+        inset: 0;
+    }
+
+    .wrap:global(.live) .wrap-slide {
+        position: absolute;
+        inset: 0;
+        border: 0;
+        padding: 3.25rem 1.75rem 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(14px) scale(0.99);
+        transition: opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 420ms;
+    }
+
+    .wrap:global(.live) .wrap-slide:global(.on) {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wrap:global(.live) .wrap-slide:global(.on) .wrap-col {
+        animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--j) * 70ms + 150ms);
+    }
+
+    .wrap:global(.live) .wrap-zone {
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 2;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .wrap:global(.live) .wrap-prev {
+        left: 0;
+        width: 32%;
+        cursor: w-resize;
+    }
+
+    .wrap:global(.live) .wrap-next {
+        right: 0;
+        width: 68%;
+        cursor: e-resize;
+    }
+
+    .wrap:global(.live) .wrap-zone:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -4px;
+    }
+
+    @keyframes rise {
+        from { transform: scaleY(0); }
+        to { transform: scaleY(1); }
+    }
+
+    @media (min-width: 640px) {
+        .wrap-summary {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .wrap:global(.live) .wrap-slide {
+            padding: 3.5rem 3rem 2.5rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wrap:global(.live) .wrap-slide,
+        .wrap:global(.live) .wrap-slide:global(.on) {
+            transition: none;
+            transform: none;
+        }
+
+        .wrap:global(.live) .wrap-slide:global(.on) .wrap-col {
+            animation: none;
+        }
+    }
+</style>
+
+<script>
+    import { setupWrap } from "@scripts/wrap";
+
+    document.addEventListener("astro:page-load", () => {
+        document.querySelectorAll<HTMLElement>("[data-wrap]").forEach(setupWrap);
+        document.querySelector<HTMLButtonElement>("[data-wrap-open]")?.addEventListener("click", () => {
+            const root = document.querySelector<HTMLElement>("[data-wrapx-root]");
+            if (root) import("@scripts/wrap-overlay").then(({ openWrap }) => openWrap(root));
+        });
+    });
+</script>
