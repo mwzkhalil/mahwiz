@@ -14,7 +14,8 @@ const staticRoutes = [
     "/research",
     "/benchmarks",
     "/models",
-    "/about"
+    "/about",
+    "/wrap/2026"
 ];
 
 const toUrlEntry = (origin: string, path: string, lastmod?: string) => {

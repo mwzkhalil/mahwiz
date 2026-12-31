@@ -5,6 +5,7 @@ import ImageGrid from "@components/sections/ImageGrid.astro";
 import SkillCard from "@components/cards/SkillCard.astro";
 import SelectedWork from "@components/sections/SelectedWork.astro";
 import ResearchHighlights from "@components/sections/ResearchHighlights.astro";
+import WrapOverlay from "@components/wrap/WrapOverlay.astro";
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { site } from "@data/site";
@@ -31,7 +32,10 @@ const posts = (await publishedPosts()).slice(0, 3);
     <header class="hero">
         <h1>Hi, I'm {site.fullName}</h1>
         <p>{site.intro}</p>
+        <p class="text-base"><a href="/wrap/2026">My 2026, wrapped →</a></p>
     </header>
+
+    <WrapOverlay mode="session" />
 
     <ImageGrid />
 

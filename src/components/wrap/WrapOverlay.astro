@@ -1,0 +1,545 @@
+---
+import { slides, summary, soundtrack } from "@data/wrap2026";
+
+interface Props {
+    mode: "session" | "always";
+}
+
+const { mode } = Astro.props;
+const data = { slides, summary, soundtrack };
+---
+
+<div data-wrapx-root data-mode={mode}>
+    <script type="application/json" data-wrapx-data set:html={JSON.stringify(data)} />
+    <template data-wrapx-template>
+        <div class="wx" role="dialog" aria-modal="true" aria-label="2026 Wrapped">
+            <canvas class="wx-canvas" aria-hidden="true"></canvas>
+            <div class="wx-top">
+                <div class="wx-bars" aria-hidden="true"></div>
+                <div class="wx-controls">
+                    <button class="wx-pill" type="button" data-wx-close aria-label="Skip the wrap">Skip ✕</button>
+                </div>
+            </div>
+            <div class="wx-stage" data-wx-stage aria-live="polite"></div>
+            <p class="wx-hint" data-wx-hint hidden>Tap anywhere for sound</p>
+            <div class="wx-now" data-wx-now hidden>
+                <img alt="" width="40" height="40" data-wx-cover />
+                <div class="wx-now-text">
+                    <span data-wx-track></span>
+                    <a target="_blank" rel="noopener noreferrer" data-wx-link>Listen on Deezer ↗</a>
+                </div>
+                <span class="wx-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <button class="wx-zone wx-prev" type="button" aria-label="Previous card" data-wx-prev></button>
+            <button class="wx-zone wx-next" type="button" aria-label="Next card" data-wx-next></button>
+        </div>
+    </template>
+</div>
+
+<style is:global>
+    .wx {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: #fff;
+        color: #444444;
+        overflow: hidden;
+        animation: wx-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        touch-action: manipulation;
+        user-select: none;
+    }
+
+    .wx.wx-out {
+        animation: wx-out 450ms ease both;
+    }
+
+    .wx-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .wx-top {
+        position: absolute;
+        inset: 0 0 auto 0;
+        z-index: 7;
+        padding: 0.9rem 1rem 0;
+        max-width: 46rem;
+        margin: 0 auto;
+    }
+
+    .wx-bars {
+        display: flex;
+        gap: 4px;
+    }
+
+    .wx-bars span {
+        flex: 1;
+        height: 3px;
+        background: #e4e4e7;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .wx-bars i {
+        display: block;
+        height: 100%;
+        background: #111;
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    .wx-controls {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+    }
+
+    .wx-pill {
+        border: 1px solid #e4e4e7;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 999px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.9rem;
+        color: #444444;
+        cursor: pointer;
+        position: relative;
+        z-index: 6;
+    }
+
+    .wx-pill:hover {
+        color: #000;
+        border-color: #a1a1aa;
+    }
+
+    .wx:focus {
+        outline: none;
+    }
+
+    .wx-pill:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+    }
+
+    .wx-zone:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: -6px;
+    }
+
+    .wx-stage {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    .wx-card {
+        pointer-events: none;
+    }
+
+    .wx-card {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 5.5rem 1.5rem 6.5rem;
+        max-width: 46rem;
+        margin: 0 auto;
+        clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
+        opacity: 0;
+        visibility: hidden;
+        transition: none;
+        background: transparent;
+    }
+
+    .wx-card.on {
+        clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+        opacity: 1;
+        visibility: visible;
+        transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .wx-card.on.leaving {
+        opacity: 0;
+        transform: scale(0.97);
+        filter: blur(4px);
+        transition: opacity 350ms ease, transform 500ms ease, filter 350ms ease;
+    }
+
+    .wx-card a,
+    .wx-card button {
+        pointer-events: auto;
+        position: relative;
+        z-index: 6;
+    }
+
+    .wx-kicker {
+        font-size: 1rem;
+        color: #767676;
+        letter-spacing: 0.01em;
+    }
+
+    .wx-value {
+        font-family: "Alice", serif;
+        color: #000;
+        font-size: clamp(4.5rem, 18vw, 9rem);
+        line-height: 1;
+        margin: 0.4rem 0 0.6rem;
+        display: flex;
+        overflow: hidden;
+        height: 1em;
+        letter-spacing: -0.03em;
+    }
+
+    .wx-digit {
+        display: inline-block;
+        height: 1em;
+        overflow: hidden;
+    }
+
+    .wx-digit span {
+        display: block;
+        transition: transform 1300ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .wx-digit b {
+        display: block;
+        height: 1em;
+        font-weight: inherit;
+    }
+
+    .wx-title {
+        font-family: "Alice", serif;
+        color: #000;
+        font-size: clamp(1.7rem, 5vw, 2.6rem);
+        line-height: 1.15;
+    }
+
+    .wx-word {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(0.5em) rotate(2deg);
+        filter: blur(6px);
+    }
+
+    .wx-card.on .wx-word {
+        animation: wx-word 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--w) * 55ms + 350ms);
+    }
+
+    .wx-detail {
+        margin-top: 0.9rem;
+        font-size: 1.05rem;
+        color: #444444;
+        opacity: 0;
+    }
+
+    .wx-card.on .wx-detail {
+        animation: wx-fade 600ms ease both 900ms;
+    }
+
+    .wx-link {
+        margin-top: 1.1rem;
+        display: inline-block;
+        opacity: 0;
+    }
+
+    .wx-card.on .wx-link {
+        animation: wx-fade 600ms ease both 1100ms;
+    }
+
+    .wx-intro .wx-title {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+    }
+
+    .wx-year {
+        font-family: "Alice", serif;
+        color: #000;
+        font-size: clamp(5rem, 22vw, 12rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        min-height: 1em;
+        font-variant-numeric: tabular-nums;
+        transition: opacity 700ms ease, filter 700ms ease;
+    }
+
+    .wx-year.wx-ghost {
+        opacity: 0;
+        filter: blur(8px);
+    }
+
+    .wx-chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.5rem;
+        height: min(36vh, 14rem);
+        margin-top: 1.25rem;
+    }
+
+    .wx-chart li {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .wx-col {
+        width: 100%;
+        height: var(--h);
+        background: #444444;
+        border-radius: 0.4rem 0.4rem 0.15rem 0.15rem;
+        transform: scaleY(0);
+        transform-origin: bottom;
+    }
+
+    .wx-chart li:first-child .wx-col {
+        background: #000;
+    }
+
+    .wx-card.on .wx-col {
+        animation: wx-rise 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        animation-delay: calc(var(--j) * 80ms + 400ms);
+    }
+
+    .wx-chart small {
+        font-size: 0.8rem;
+        color: #767676;
+    }
+
+    .wx-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.4rem 1rem;
+        margin-top: 1.2rem;
+    }
+
+    .wx-summary li {
+        opacity: 0;
+    }
+
+    .wx-card.on .wx-summary li {
+        animation: wx-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        animation-delay: calc(var(--j) * 110ms + 300ms);
+    }
+
+    .wx-summary b {
+        display: block;
+        font-family: "Alice", serif;
+        font-weight: 400;
+        font-size: clamp(2.2rem, 7vw, 3.2rem);
+        color: #000;
+        line-height: 1;
+    }
+
+    .wx-summary span {
+        color: #767676;
+    }
+
+    .wx-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.6rem;
+    }
+
+    .wx-now {
+        position: absolute;
+        left: 50%;
+        bottom: 1.1rem;
+        transform: translateX(-50%);
+        z-index: 7;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+        border: 1px solid #e4e4e7;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        max-width: calc(100% - 2rem);
+        animation: wx-fade 500ms ease both;
+    }
+
+    .wx-hint {
+        position: absolute;
+        left: 50%;
+        bottom: 5rem;
+        transform: translateX(-50%);
+        z-index: 7;
+        font-size: 0.95rem;
+        color: #000;
+        pointer-events: none;
+        white-space: nowrap;
+        animation: wx-breathe 1.8s ease-in-out infinite;
+    }
+
+    @keyframes wx-breathe {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 1; }
+    }
+
+    .wx-now img {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        animation: wx-spin 8s linear infinite;
+    }
+
+    .wx-now-text {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.85rem;
+        line-height: 1.3;
+        min-width: 0;
+    }
+
+    .wx-now-text span {
+        color: #000;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .wx-now-text a {
+        color: #767676;
+    }
+
+    .wx-eq {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 16px;
+    }
+
+    .wx-eq i {
+        width: 3px;
+        height: 100%;
+        background: #444444;
+        border-radius: 2px;
+        transform-origin: bottom;
+        animation: wx-eq 900ms ease-in-out infinite;
+    }
+
+    .wx-eq i:nth-child(2) { animation-delay: -300ms; }
+    .wx-eq i:nth-child(3) { animation-delay: -600ms; }
+    .wx-eq i:nth-child(4) { animation-delay: -150ms; }
+
+    .wx.paused .wx-eq i,
+    .wx.muted .wx-eq i,
+    .wx.muted .wx-now img {
+        animation-play-state: paused;
+    }
+
+    .wx-zone {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 4;
+        background: transparent;
+        border: 0;
+    }
+
+    .wx-prev {
+        left: 0;
+        width: 30%;
+        cursor: w-resize;
+    }
+
+    .wx-next {
+        right: 0;
+        width: 70%;
+        cursor: e-resize;
+    }
+
+    @keyframes wx-in {
+        from { opacity: 0; transform: scale(1.03); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes wx-out {
+        to { opacity: 0; transform: scale(0.98); }
+    }
+
+    @keyframes wx-word {
+        to { opacity: 1; transform: none; filter: none; }
+    }
+
+    @keyframes wx-fade {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes wx-rise {
+        to { transform: scaleY(1); }
+    }
+
+    @keyframes wx-pop {
+        from { opacity: 0; transform: scale(0.6); }
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes wx-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes wx-eq {
+        0%, 100% { transform: scaleY(0.25); }
+        50% { transform: scaleY(1); }
+    }
+
+    @media (min-width: 640px) {
+        .wx-summary {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .wx-card {
+            padding: 6rem 3rem 7rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wx,
+        .wx *,
+        .wx *::before {
+            animation-duration: 1ms !important;
+            animation-delay: 0ms !important;
+            transition-duration: 1ms !important;
+        }
+
+        .wx-card {
+            clip-path: none;
+            opacity: 0;
+        }
+
+        .wx-card.on {
+            opacity: 1;
+        }
+    }
+</style>
+
+<script>
+    const KEY = "wrap-2026-seen";
+
+    const boot = () => {
+        const root = document.querySelector<HTMLElement>("[data-wrapx-root]");
+        if (!root || root.dataset.booted) return;
+        root.dataset.booted = "true";
+        let seen = false;
+        try {
+            seen = sessionStorage.getItem(KEY) === "1";
+        } catch {}
+        if (root.dataset.mode === "session" && seen) return;
+        try {
+            sessionStorage.setItem(KEY, "1");
+        } catch {}
+        import("@scripts/wrap-overlay").then(({ openWrap }) => openWrap(root));
+    };
+
+    document.addEventListener("astro:page-load", boot);
+</script>
