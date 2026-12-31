@@ -248,7 +248,7 @@ export const openWrap = (root: HTMLElement) => {
     const barsBox = overlay.querySelector<HTMLElement>(".wx-bars")!;
     const closeButton = overlay.querySelector<HTMLButtonElement>("[data-wx-close]")!;
     const now = overlay.querySelector<HTMLElement>("[data-wx-now]")!;
-    const hint = overlay.querySelector<HTMLElement>("[data-wx-hint]")!;
+    const gate = overlay.querySelector<HTMLButtonElement>("[data-wx-gate]")!;
     const motion = !reduced();
     const field = motion ? new Field(overlay.querySelector<HTMLCanvasElement>(".wx-canvas")!) : null;
 
@@ -441,15 +441,31 @@ export const openWrap = (root: HTMLElement) => {
             await audio.play();
             fadeTo(0.8);
             setSound(true);
-            hint.hidden = true;
             track("wrap_sound", { on: true, auto });
             return true;
         } catch {
             setSound(false);
-            hint.hidden = false;
             return false;
         }
     };
+
+    let begun = false;
+    const begin = (how: "auto" | "tap") => {
+        if (begun || closed) return;
+        begun = true;
+        gate.classList.add("gone");
+        window.setTimeout(() => gate.remove(), 900);
+        if (how === "tap") play();
+        track("wrap_start", { year: 2026, mode: root.dataset.mode ?? "", how });
+        show(0);
+        raf = requestAnimationFrame(loop);
+        overlay.focus({ preventScroll: true });
+    };
+
+    gate.addEventListener("click", (event) => {
+        event.stopPropagation();
+        begin("tap");
+    });
 
     jsonp(`https://api.deezer.com/track/${data.soundtrack.deezerTrackId}`)
         .then((info) => {
@@ -461,7 +477,8 @@ export const openWrap = (root: HTMLElement) => {
             overlay.querySelector<HTMLAnchorElement>("[data-wx-link]")!.href = info.link ?? data.soundtrack.albumUrl;
             now.hidden = false;
             overlay.classList.add("muted");
-            play(true);
+            if (begun) play();
+            else play(true).then((ok) => ok && begin("auto"));
         })
         .catch(() => {
             now.hidden = true;
@@ -536,6 +553,7 @@ export const openWrap = (root: HTMLElement) => {
 
     const keys = (event: KeyboardEvent) => {
         if (event.key === "Escape") close();
+        else if (!begun) return;
         else if (event.key === "ArrowRight") show(index + 1, "85%", "50%");
         else if (event.key === "ArrowLeft") show(index - 1, "15%", "50%");
         else if (event.key === " " && !(event.target instanceof HTMLButtonElement)) {
@@ -563,10 +581,7 @@ export const openWrap = (root: HTMLElement) => {
         track("wrap_share", { year: 2026 });
     });
 
-    track("wrap_start", { year: 2026, mode: root.dataset.mode ?? "" });
-    field?.start();
-    show(0);
-    raf = requestAnimationFrame(loop);
     overlay.tabIndex = -1;
-    overlay.focus({ preventScroll: true });
+    field?.start();
+    gate.focus({ preventScroll: true });
 };
